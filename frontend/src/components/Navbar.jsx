@@ -31,6 +31,12 @@ const Navbar = () => {
             <li className='py-1'>CONTACT</li>
             <hr className='border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden' />
         </NavLink>
+        <button 
+        onClick={() => window.open('https://doctor-appointment-web-app-rufe.vercel.app', '_blank')}
+        className='border border-primary text-primary px-6 py-2 rounded-full text-sm hover:bg-primary hover:text-white transition-all'
+        >
+  Admin Panel
+</button>
         </ul>
         <div className='flex item-center gap-4'>
             {
