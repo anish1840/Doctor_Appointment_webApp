@@ -1,147 +1,139 @@
-// import validator from 'validator'
-// import bcrypt from 'bcrypt'
-// import { v2 as cloudinary } from "cloudinary"
-// import doctorModel from "../models/doctorModel.js"
+import validator from 'validator'
+import bcrypt from 'bcrypt'
+import { v2 as cloudinary } from "cloudinary"
+import doctorModel from "../models/doctorModel.js"
+import jwt from 'jsonwebtoken'
+import appointmentModel from "../models/appointmentModel.js"
 
 
-// cloudinary.config({
-//     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-//     api_key: process.env.CLOUDINARY_API_KEY,
-//     api_secret: process.env.CLOUDINARY_API_SECRET
-// });
+cloudinary.config({
+    cloud_name:process.env.CLOUDINARY_NAME,
+    api_key:process.env.CLOUDINARY_API_KEY,
+    api_secret:process.env.CLOUDINARY_API_SECRET
+});
 
-// //API for adding doctor
-// const addDoctor = async (req,res)=>{
+//API for adding doctor
+const addDoctor = async (req,res)=>{
 
-//     try{
-//         const{name, email, password, speciality, degree, experience, about, fees, address } = req.body
-//         const imageFile = req.file
+    try{
+        const{name, email, password, speciality, degree, experience, about, fees, address } = req.body
+        const imageFile = req.file
 
-//         //checking for all data to add doctor
-//         if(!name || !email || !password || !speciality ||  !degree || !experience || !about || !fees || !address ){
-//            return res.json({success: false , message:"Missing details"})
-//         }
+        //checking for all data to add doctor
+        if(!name || !email || !password || !speciality ||  !degree || !experience || !about || !fees || !address ){
+           return res.json({success: false , message:"Missing details"})
+        }
 
-//         // //validation email formate
-//         if(!validator.isEmail(email)){
-//           return res.json({success: false , message:"Please enter a valid email"})
-//         }
+        // //validation email formate
+        if(!validator.isEmail(email)){
+          return res.json({success: false , message:"Please enter a valid email"})
+        }
         
-//         // // validation of password
-//         if(password.length < 8){
-//            return res.json({success: false , message:"Please enter a strong password"}) 
-//         }
+        // // validation of password
+        if(password.length < 8){
+           return res.json({success: false , message:"Please enter a strong password"}) 
+        }
 
-//         // hasing doctor password
-//         const salt = await bcrypt.genSalt(10)
-//         const hashedPassword = await bcrypt.hash(password, salt)
+        // hasing doctor password
+        const salt = await bcrypt.genSalt(10)
+        const hashedPassword = await bcrypt.hash(password, salt)
 
-//         //upload image to cloudinary     
+        //upload image to cloudinary     
 
-//          const imageUpload = await cloudinary.uploader.upload(imageFile.path, {resource_type:"image"})
-//          const imageUrl = imageUpload.secure_url
+         const imageUpload = await cloudinary.uploader.upload(imageFile.path, {resource_type:"image"})
+         const imageUrl = imageUpload.secure_url
         
 
-//         const doctorData  ={
-//             name,
-//             email,
-//             image:imageUrl,
-//             password: hashedPassword,
-//             speciality,
-//             degree,
-//             experience,
-//             about,
-//             fees,
-//             address:JSON.parse(address),
-//             date:Date.now()
-//         }
-
-//         const newDoctor = new doctorModel(doctorData)
-//         await newDoctor.save()
-
-//         res.json({success:true, message:"Doctor Added"})
-
-//     }catch(error){
-//        console.log(error);
-//        res.json({success:false, message:error.message})
-
-//     }
-// }
-
-// export {addDoctor}
-
-import validator from 'validator';
-import bcrypt from 'bcrypt';
-import { v2 as cloudinary } from "cloudinary";
-import doctorModel from "../models/doctorModel.js";
-import { json } from 'express';
-
-
-const addDoctor = async (req, res) => {
-    try {
-
-        const { name, email, password, speciality, degree, experience, about, fees, address } = req.body;
-        const imageFile = req.file;
-
-        // console.log("Body:", req.body);
-        // console.log("File:", req.file);
-        console.log(process.env.CLOUDINARY_NAME);
-
-        if (!imageFile) {
-            return res.json({ success: false, message: "Image not uploaded" });
-        }
-
-        // 2. Validate email
-        if (!validator.isEmail(email)) {
-            return res.json({ success: false, message: "Please enter a valid email" });
-        }
-
-        // 3. Validate password
-        if (!password || password.length < 8) {
-            return res.json({ success: false, message: "Please enter a strong password" });
-        }
-
-        // 4. Hashing password
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
-
-        // 5. Upload to Cloudinary
-        console.log("TEST 1:", process.env.CLOUDINARY_CLOUD_NAME); 
-        console.log("TEST 2:", cloudinary.config().cloud_name);
-        const imageUpload = await cloudinary.uploader.upload(imageFile.path, {resource_type: "image"});
-        const imageUrl = imageUpload.secure_url;
-
-        // 6. Address parsing logic (Safe way)
-        let parsedAddress;
-        try {
-            parsedAddress = typeof address === 'string' ? JSON.parse(address) : address;
-        } catch (e) {
-            return res.json({ success: false, message: "Invalid address format. Must be JSON string." });
-        }
-
-        const doctorData = {
+        const doctorData  ={
             name,
             email,
-            image: imageUrl,
+            image:imageUrl,
             password: hashedPassword,
             speciality,
             degree,
             experience,
             about,
-            fees: Number(fees),
-            address: parsedAddress,
-            date: Date.now()
-        };
+            fees,
+            address:JSON.parse(address),
+            date:Date.now()
+        }
 
-        const newDoctor = new doctorModel(doctorData);
-        await newDoctor.save();
+        const newDoctor = new doctorModel(doctorData)
+        await newDoctor.save()
 
-        res.json({ success: true, message: "Doctor Added Successfully" });
+        res.json({success:true, message:"Doctor Added"})
+
+    }catch(error){
+       console.log(error);
+       res.json({success:false, message:error.message})
+
+    }
+}
+
+// API for admin login
+const loginAdmin = async (req, res) => {
+    try {
+        const { email, password } = req.body
+
+        if (email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD) {
+            const token = jwt.sign(email + password, process.env.JWT_SECRET)
+            res.json({ success: true, token })
+        } else {
+            res.json({ success: false, message: "Invalid credentials" })
+        }
 
     } catch (error) {
-        console.log("Full Error Log:", error); // Ye terminal mein check karein
-        res.json({ success: false, message: error.message });
+        console.log(error)
+        res.json({ success: false, message: error.message })
     }
-};
+}
 
-export { addDoctor };
+// API to get all appointments list
+const appointmentsAdmin = async (req, res) => {
+    try {
+        const appointments = await appointmentModel.find({})
+        res.json({ success: true, appointments })
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+// API to cancel appointment (admin panel)
+const appointmentCancel = async (req, res) => {
+    try {
+        const { appointmentId } = req.body
+
+        await appointmentModel.findByIdAndUpdate(appointmentId, { cancelled: true })
+
+        res.json({ success: true, message: "Appointment Cancelled" })
+
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+// API to get dashboard data for admin panel
+const adminDashboard = async (req, res) => {
+    try {
+        const doctors = await doctorModel.find({})
+        const appointments = await appointmentModel.find({})
+
+        const dashData = {
+            doctors: doctors.length,
+            appointments: appointments.length,
+            patients: [...new Set(appointments.map(item => item.userId))].length,
+            latestAppointments: appointments.reverse().slice(0, 5)
+        }
+
+        res.json({ success: true, dashData })
+
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+export {addDoctor, loginAdmin, appointmentsAdmin, appointmentCancel, adminDashboard }
+
