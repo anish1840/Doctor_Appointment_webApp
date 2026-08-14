@@ -8,5 +8,4 @@ const connectDB = async () => {
     await mongoose.connect(`${process.env.MONGODB_URI}/Prescripto`);
 };
 
-// YEH LINE SABSE ZAROORI HAI
 export default connectDB;
